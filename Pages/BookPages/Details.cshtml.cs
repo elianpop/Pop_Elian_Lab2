@@ -3,38 +3,34 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Pop_ELian_Lab2.Models;
 
-namespace Pop_ELian_Lab2.Pages.BookPages;
-
-public class DetailsModel : PageModel
+namespace Pop_ELian_Lab2.Pages.BookPages
 {
-    private readonly Pop_ELian_Lab2Context _context;
-    public DetailsModel(Pop_ELian_Lab2Context context)
+    public class DetailsModel : PageModel
     {
-        _context = context;
-    }
+        private readonly Pop_ELian_Lab2Context _context;
 
-    public Book Book { get; set; } = default!;
-
-    public async Task<IActionResult> OnGetAsync(int? id)
-    {
-        if (id is null)
+        public DetailsModel(Pop_ELian_Lab2Context context)
         {
-            return NotFound();
+            _context = context;
         }
 
-        var book = await _context.Book
-     .Include(b => b.Author)
-     .Include(b => b.Publisher)
-     .FirstOrDefaultAsync(m => m.Id == id);
-        if (book is null)
+        public Book Book { get; set; } = default!;
+
+        public async Task<IActionResult> OnGetAsync(int? id)
         {
-            return NotFound();
-        }
-        else
-        {
+            if (id == null) return NotFound();
+
+            var book = await _context.Book
+                .Include(b => b.Author)
+                .Include(b => b.Publisher)
+                .Include(b => b.BookCategories).ThenInclude(bc => bc.Category)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (book == null) return NotFound();
+
             Book = book;
+            return Page();
         }
-
-        return Page();
     }
 }
