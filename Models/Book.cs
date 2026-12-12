@@ -21,5 +21,6 @@ namespace Pop_ELian_Lab2.Models
         public int? AuthorId { get; set; }
         public Author? Author { get; set; }
         public ICollection<BookCategory>? BookCategories { get; set; }
+        public ICollection<Borrowing>? Borrowings { get; set; }
     }
 }
